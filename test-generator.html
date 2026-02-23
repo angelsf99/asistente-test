@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador Inteligente de Tests</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .upload-section {
+            background: #f8f9fa;
+            border: 3px dashed #4CAF50;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .upload-section:hover {
+            border-color: #45a049;
+            background: #e8f5e8;
+        }
+
+        .upload-section input[type="file"] {
+            display: none;
+        }
+
+        .upload-btn {
+            background: #4CAF50;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .config-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .config-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .config-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .config-item label {
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .config-item select, .config-item input {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .generate-btn {
+            background: linear-gradient(45deg, #FF6B6B, #FF8E53);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 107, 107, 0.3);
+        }
+
+        .generate-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .test-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .question-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+
+        .question-card:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        .question-number {
+            background: #4CAF50;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .options {
+            display: grid;
+            gap: 10px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .option:hover {
+            background: #e3f2fd;
+            border-color: #2196F3;
+        }
+
+        .option.selected {
+            background: #c8e6c9;
+            border-color: #4CAF50;
+        }
+
+        .option input[type="radio"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+
+        .progress-bar {
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+        }
+
+        .nav-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: #5a6268;
+            transform: translateY(-1px);
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .submit-btn {
+            background: linear-gradient(45deg, #FF6B6B, #FF8E53);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 107, 107, 0.3);
+        }
+
+        .results-section {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border-radius: 20px;
+            margin-top: 30px;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 0 auto 20px;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .result-item {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .result-item h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .result-item p {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .review-section {
+            text-align: left;
+            margin-top: 30px;
+        }
+
+        .review-question {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 5px solid #4CAF50;
+        }
+
+        .review-question.correct {
+            border-left-color: #4CAF50;
+        }
+
+        .review-question.incorrect {
+            border-left-color: #f44336;
+        }
+
+        .restart-btn {
+            background: linear-gradient(45deg, #2196F3, #21CBF3);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(33, 150, 243, 0.3);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4CAF50;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px;
+            }
+            
+            .config-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Generador Inteligente de Tests</h1>
+            <p>Sube tu documento y genera automáticamente preguntas tipo test</p>
+        </div>
+
+        <div class="main-content">
+            <div class="upload-section">
+                <h3>📄 Sube tu documento</h3>
+                <p>Formatos aceptados: PDF, DOCX, TXT</p>
+                <input type="file" id="fileInput" accept=".pdf,.docx,.txt">
+                <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+                    📁 Seleccionar archivo
+                </button>
+                <div id="fileName" style="margin-top: 10px; font-weight: bold; color: #4CAF50;"></div>
+            </div>
+
+            <div class="config-section">
+                <h3>⚙️ Configuración del test</h3>
+                <div class="config-grid">
+                    <div class="config-item">
+                        <label for="numQuestions">Número de preguntas:</label>
+                        <select id="numQuestions">
+                            <option value="5">5 preguntas</option>
+                            <option value="10" selected>10 preguntas</option>
+                            <option value="15">15 preguntas</option>
+                            <option value="20">20 preguntas</option>
+                        </select>
+                    </div>
+                    <div class="config-item">
+                        <label for="difficulty">Dificultad:</label>
+                        <select id="difficulty">
+                            <option value="facil">Fácil</option>
+                            <option value="media" selected>Media</option>
+                            <option value="dificil">Difícil</option>
+                        </select>
+                    </div>
+                    <div class="config-item">
+                        <label for="questionType">Tipo de preguntas:</label>
+                        <select id="questionType">
+                            <option value="multiple" selected>Opción múltiple</option>
+                            <option value="verdadero_falso">Verdadero/Falso</option>
+                            <option value="mixto">Mixto</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="generate-btn" id="generateBtn" onclick="generateTest()">
+                    🎯 Generar Test
+                </button>
+            </div>
+
+            <div class="loading" id="loadingSection">
+                <div class="spinner"></div>
+                <p>Generando preguntas a partir de tu documento...</p>
+            </div>
+
+            <div class="test-section" id="testSection">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+                </div>
+                <div id="questionsContainer"></div>
+                <div class="controls">
+                    <button class="nav-btn" id="prevBtn" onclick="previousQuestion()">⬅ Anterior</button>
+                    <span id="questionCounter">Pregunta 1 de 10</span>
+                    <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">Siguiente ➡</button>
+                </div>
+                <button class="submit-btn" id="submitBtn" onclick="submitTest()" style="display: none;">
+                    📊 Finalizar Test
+                </button>
+            </div>
+
+            <div class="results-section" id="resultsSection">
+                <div class="score-circle" id="scoreCircle">0%</div>
+                <h2>¡Test Completado!</h2>
+                <div class="results-grid">
+                    <div class="result-item">
+                        <h4>Respuestas correctas</h4>
+                        <p id="correctAnswers">0</p>
+                    </div>
+                    <div class="result-item">
+                        <h4>Respuestas incorrectas</h4>
+                        <p id="incorrectAnswers">0</p>
+                    </div>
+                    <div class="result-item">
+                        <h4>Porcentaje de aciertos</h4>
+                        <p id="percentage">0%</p>
+                    </div>
+                </div>
+                <div class="review-section" id="reviewSection"></div>
+                <button class="restart-btn" onclick="restartTest()">
+                    🔄 Realizar otro test
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTest = {
+            questions: [],
+            currentQuestion: 0,
+            answers: {},
+            documentContent: ''
+        };
+
+        // Manejo de carga de archivos
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                document.getElementById('fileName').textContent = `Archivo seleccionado: ${file.name}`;
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentTest.documentContent = e.target.result;
+                };
+                
+                if (file.type === 'text/plain') {
+                    reader.readAsText(file);
+                } else {
+                    // Para PDF y DOCX, simulamos el contenido
+                    currentTest.documentContent = `Contenido del documento ${file.name}. Este es un texto de ejemplo que representa el contenido del documento subido.`;
+                }
+            }
+        });
+
+        // Función para generar el test
+        function generateTest() {
+            if (!currentTest.documentContent) {
+                alert('Por favor, sube un documento primero.');
+                return;
+            }
+
+            const numQuestions = parseInt(document.getElementById('numQuestions').value);
+            const difficulty = document.getElementById('difficulty').value;
+            const questionType = document.getElementById('questionType').value;
+
+            // Mostrar carga
+            document.getElementById('loadingSection').style.display = 'block';
+            document.getElementById('generateBtn').disabled = true;
+
+            // Simular procesamiento
+            setTimeout(() => {
+                currentTest.questions = generateQuestions(currentTest.documentContent, numQuestions, difficulty, questionType);
+                currentTest.currentQuestion = 0;
+                currentTest.answers = {};
+
+                displayTest();
+                
+                document.getElementById('loadingSection').style.display = 'none';
+                document.getElementById('testSection').style.display = 'block';
+                document.getElementById('generateBtn').disabled = false;
+            }, 2000);
+        }
+
+        // Función para generar preguntas (simulada)
+        function generateQuestions(content, numQuestions, difficulty, questionType) {
+            const questions = [];
+            const temas = ['comprensión', 'análisis', 'síntesis', 'evaluación'];
+            
+            for (let i = 0; i < numQuestions; i++) {
+                const question = {
+                    id: i,
+                    text: `¿Cuál es la ${temas[i % temas.length]} principal del siguiente fragmento: "${content.substring(0, 100)}..."?`,
+                    options: [],
+                    correctAnswer: 0
+                };
+
+                // Generar opciones según el tipo
+                if (questionType === 'verdadero_falso') {
+                    question.options = ['Verdadero', 'Falso'];
+                    question.correctAnswer = Math.floor(Math.random() * 2);
+               
